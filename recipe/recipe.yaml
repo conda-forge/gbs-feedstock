@@ -1,14 +1,14 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: "0.7.1"
+  version: "0.8.0"
 package:
   name: gbs
   version: ${{ version }}
 source:
   url: https://github.com/ssg-aero/gbs/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: 111b86254275359fb3102de0915296b3c5209434f5292cf738d63773b89ca2ce
+  sha256: 0a02be7d227b72af05e48f321a11e2410b949c169544e24ce041509e41c9fecb
 build:
-  number: 1
+  number: 0
   script:
     # NOTE: the real CMake options are GBS_-prefixed (see gbs/CMakeLists.txt).
     # The previously used USE_RENDER / USE_PYTHON_BINDINGS names matched no
