@@ -7,6 +7,12 @@ package:
 source:
   url: https://github.com/ssg-aero/gbs/archive/refs/tags/v${{ version }}.tar.gz
   sha256: 0a02be7d227b72af05e48f321a11e2410b949c169544e24ce041509e41c9fecb
+  patches:
+    # The glibc 2.17 sysroot defines minor(dev) as a macro (<sys/sysmacros.h>,
+    # included by <sys/types.h>): the lambda `minor` of full_round.h is expanded
+    # into gnu_dev_minor and the BREP tests no longer compile with GCC.
+    # Renamed upstream after 0.8.0: drop this patch with the next release.
+    - 0001-full-round-no-minor-macro.patch
 build:
   number: 0
   script:
