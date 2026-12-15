@@ -88,6 +88,12 @@ requirements:
     - pybind11
     # (no nlopt: gbs >= 0.6 no longer depends on it)
     - vtk
+    # vtk 9.7.2 (build 3) was built against fast_float 8 and its CMake config
+    # asks find_package(FastFloat 8.0.0) (SameMajorVersion), but the vtk package
+    # does not constrain fast_float, so the solver now picks fast_float 9.0.0
+    # and VTK's config fails on the missing FastFloat::fast_float target.
+    # Drop this pin once the vtk package constrains fast_float itself.
+    - fast_float 8.*
     - eigen-abi-devel >=3.3.9 # turns c+20 warning off
     - libboost-devel
     - rapidjson
