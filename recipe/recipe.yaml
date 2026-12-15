@@ -13,6 +13,12 @@ source:
     # into gnu_dev_minor and the BREP tests no longer compile with GCC.
     # Renamed upstream after 0.8.0: drop this patch with the next release.
     - 0001-full-round-no-minor-macro.patch
+    # The headers use std::thread, but the target gbs does not link
+    # Threads::Threads: before glibc 2.34 (the sysroot here is 2.17) libpthread
+    # is a library of its own, and tests_doc_examples fails to link
+    # (undefined pthread_create). Also declared in the installed GbsConfig.cmake,
+    # for the projects that link GBS::gbs.
+    - 0002-link-threads.patch
 build:
   number: 0
   script:
@@ -57,6 +63,10 @@ build:
         if [[ "${{ build_platform }}" == "${{ target_platform }}" ]]; then
           export LD_LIBRARY_PATH="$PREFIX/lib:${LD_LIBRARY_PATH:-}"
           export DYLD_FALLBACK_LIBRARY_PATH="$PREFIX/lib:${DYLD_FALLBACK_LIBRARY_PATH:-}"
+          # CI set: the stop delay tests (tests_brep_stop) accept 5 s instead of the 1 s
+          # of a workstation, on these shared and loaded runners. rattler-build does not
+          # pass the variable of the runner into the build.
+          export CI=true
           ctest --test-dir _build --output-on-failure -C Release
         fi
     - if: win
@@ -83,6 +93,8 @@ build:
         :: _build\bin (CMAKE_RUNTIME_OUTPUT_DIRECTORY) so doctest_discover_tests
         :: finds gbs-render.dll at build time; the other DLLs (vtk/tbb)
         :: are in %LIBRARY_PREFIX%\bin, already on PATH in the build env.
+        :: CI set: the stop delay tests accept 5 s on these shared runners.
+        set CI=true
         ctest --test-dir _build --output-on-failure -C Release
         if errorlevel 1 exit 1
 requirements:

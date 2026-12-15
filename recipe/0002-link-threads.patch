@@ -1,0 +1,30 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -93,6 +93,8 @@
+ # TBB
+ if(UNIX)
+     find_package(TBB REQUIRED)
++    # the headers use std::thread: libpthread is a library of its own before glibc 2.34
++    find_package(Threads REQUIRED)
+ endif()
+ 
+ # Python Dev
+@@ -185,7 +187,7 @@
+     Boost::boost
+ )
+ if(UNIX)
+-    target_link_libraries(gbs INTERFACE TBB::tbb)
++    target_link_libraries(gbs INTERFACE TBB::tbb Threads::Threads)
+ endif()
+ 
+ install(TARGETS gbs EXPORT GbsTargets)
+--- a/cmake/GbsConfig.cmake.in
++++ b/cmake/GbsConfig.cmake.in
+@@ -15,6 +15,7 @@
+ 
+ if(UNIX)
+     find_dependency(TBB)
++    find_dependency(Threads)
+ endif()
+ 
+ include("${CMAKE_CURRENT_LIST_DIR}/GBSTargets.cmake")
