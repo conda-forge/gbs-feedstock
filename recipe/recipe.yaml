@@ -36,7 +36,14 @@ build:
           -D Python3_EXECUTABLE="$PYTHON" \
           -D CMAKE_INSTALL_PREFIX=$PREFIX \
           . -B _build
-        cmake --build _build --parallel ${CPU_COUNT}
+        # The BREP test units are heavy to compile: 4 at once exhaust the memory
+        # of the linux runners (the job is killed, exit code 137). Two at a time there.
+        if [[ "${target_platform}" == linux-* ]]; then
+          GBS_JOBS=$(( CPU_COUNT > 2 ? 2 : CPU_COUNT ))
+        else
+          GBS_JOBS=${CPU_COUNT}
+        fi
+        cmake --build _build --parallel ${GBS_JOBS}
         cmake --install _build
         # C++ tests (ctest). gbs-render is a SHARED lib installed in $PREFIX/lib;
         # expose it (and vtk/...) at run time. No display needed: gbs' CI
@@ -126,6 +133,14 @@ tests:
   # a display) -- so they are skipped here to keep the package test robust.
   # The BREP tests read STEP files from tests/in/step and test_examples imports
   # docs/sources/examples/gbs_examples.py: both are copied with the tests.
+  # gbs >= 0.8 also runs the examples of the BREP and geometry guides
+  # (test_doc_examples / test_doc_geometry_examples): they need their example
+  # and reference folders, geometry/bench (performance chapter), and tests/in
+  # (blade_root_leading_edge.json).
+  # Their "plotting" chapter draws (needs an OpenGL context: none on the
+  # runners), and "approximation" never returns on Windows (known gbs defect);
+  # the tests skip them only when CI is set, which the test environment does
+  # not guarantee, so they are deselected here.
   - script:
       - if: unix
         then: |
@@ -134,7 +149,8 @@ tests:
             --ignore=python/tests/test_json.py \
             --ignore=python/tests/test_mesh.py \
             --ignore=python/tests/test_shaping.py \
-            --ignore=python/tests/test_notebooks.py
+            --ignore=python/tests/test_notebooks.py \
+            --deselect "python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]"
       - if: win
         then: |
           set PYVISTA_OFF_SCREEN=true
@@ -142,7 +158,9 @@ tests:
             --ignore=python/tests/test_json.py ^
             --ignore=python/tests/test_mesh.py ^
             --ignore=python/tests/test_shaping.py ^
-            --ignore=python/tests/test_notebooks.py
+            --ignore=python/tests/test_notebooks.py ^
+            --deselect "python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]" ^
+            --deselect "python/tests/test_doc_geometry_examples.py::test_chapter_examples[approximation]"
     requirements:
       run:
         - pytest
@@ -150,8 +168,13 @@ tests:
     files:
       source:
         - python/tests/
-        - tests/in/step/
+        - tests/in/
         - docs/sources/examples/
+        - docs/sources/brep/examples/
+        - docs/sources/brep/reference/
+        - docs/sources/geometry/examples/
+        - docs/sources/geometry/reference/
+        - docs/sources/geometry/bench/
 about:
   homepage: http://github.com/ssg-aero/gbs
   summary: Geometry BSplines - A C++ header library for BSplines curves and surfaces
