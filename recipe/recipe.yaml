@@ -73,7 +73,8 @@ build:
           # of a workstation, on these shared and loaded runners. rattler-build does not
           # pass the variable of the runner into the build.
           export CI=true
-          ctest --test-dir _build --output-on-failure -C Release
+          # one process per test case (doctest_discover_tests): as many at once as CPUs
+          ctest --test-dir _build --output-on-failure -C Release --parallel ${CPU_COUNT}
         fi
     - if: win
       then: |
@@ -101,7 +102,7 @@ build:
         :: are in %LIBRARY_PREFIX%\bin, already on PATH in the build env.
         :: CI set: the stop delay tests accept 5 s on these shared runners.
         set CI=true
-        ctest --test-dir _build --output-on-failure -C Release
+        ctest --test-dir _build --output-on-failure -C Release --parallel %CPU_COUNT%
         if errorlevel 1 exit 1
 requirements:
   build:
