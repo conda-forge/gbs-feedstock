@@ -19,6 +19,12 @@ source:
     # (undefined pthread_create). Also declared in the installed GbsConfig.cmake,
     # for the projects that link GBS::gbs.
     - 0002-link-threads.patch
+    # Two BREP tests key a map with std::minmax(a, b) of two temporaries: a pair
+    # of references to objects gone at the end of the statement. Clang keeps the
+    # values by chance, GCC 15 does not: one test crashes, the other counts folds
+    # that are not there. std::minmax({a, b}) returns values. Tests only, the
+    # library is not concerned.
+    - 0003-tests-minmax-dangling.patch
 build:
   number: 0
   script:
