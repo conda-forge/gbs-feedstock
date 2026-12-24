@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: "0.8.0"
+  version: "0.8.1"
 package:
   name: gbs
   version: ${{ version }}
 source:
   url: https://github.com/ssg-aero/gbs/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: 0a02be7d227b72af05e48f321a11e2410b949c169544e24ce041509e41c9fecb
+  sha256: 1c7a723ca5ffd5c46347a0b9883582c6074d8fec43e386e479cfa19b3033c3fd
   patches:
     # The glibc 2.17 sysroot defines minor(dev) as a macro (<sys/sysmacros.h>,
     # included by <sys/types.h>): the lambda `minor` of full_round.h is expanded
